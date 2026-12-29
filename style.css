@@ -1150,7 +1150,7 @@ h1 span {
 /* Intro: visiting card, centre blast, Apple Intelligence glow.
    Card 336x192 on every screen, QR dead centre, left cut on small phones.
    Layers are separate: overlay (bg+card, never masked), blast ring, glow.
-   Timing: card 0.7s, spread 0.7s, wavy glow 0.7s, thinning fade 1.4s. */
+   Timing: card 0.62s, spread 0.7s, wavy glow 0.7s, thinning fade 1.4s. */
 .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
 html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
 .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}

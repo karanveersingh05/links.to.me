@@ -3,7 +3,7 @@
 document.documentElement.classList.add("js");
 
 (() => {
-  /* Intro every visit: card 0.7s, spread 0.7s, wavy glow 0.7s, fade 1.4s. */
+  /* Intro every visit: card 0.62s, spread 0.7s, wavy glow 0.7s, fade 1.4s. */
   if (document.documentElement.classList.contains("intro")) {
     const overlay = document.querySelector(".intro-overlay");
     const border = document.querySelector(".intro-border");
@@ -20,7 +20,7 @@ document.documentElement.classList.add("js");
       setTimeout(() => overlay?.remove(), 750); /* no black hold */
       setTimeout(cleanup, 2850);
     };
-    /* Start the 0.7s clock only once the card has decoded, the page is
+    /* Start the 0.62s clock only once the card has decoded, the page is
        actually visible (not still opening from a QR scan), and two frames
        have painted. A cold first scan therefore cannot eat into the hold. */
     const decoded = card && card.decode ? card.decode().catch(() => {}) : Promise.resolve();
@@ -34,7 +34,7 @@ document.documentElement.classList.add("js");
     Promise.race([decoded, new Promise(resolve => setTimeout(resolve, 2500))])
       .then(visible)
       .then(painted)
-      .then(() => setTimeout(blast, 700));
+      .then(() => setTimeout(blast, 620));
     setTimeout(cleanup, 9000); /* failsafe */
   }
 
