@@ -15,8 +15,17 @@ document.documentElement.classList.add("js");
     const glassSurfaces = document.querySelectorAll(".liquid-glass, .liquid-glass-pill");
 
     glassSurfaces.forEach((surface) => {
+      let cachedRect = null;
+
+      surface.addEventListener("pointerenter", () => {
+        cachedRect = surface.getBoundingClientRect();
+      });
+
+      window.addEventListener("scroll", () => { cachedRect = null; }, { passive: true });
+      window.addEventListener("resize", () => { cachedRect = null; }, { passive: true });
+
       surface.addEventListener("pointermove", (event) => {
-        const rect = surface.getBoundingClientRect();
+        const rect = cachedRect || (cachedRect = surface.getBoundingClientRect());
         if (!rect.width || !rect.height) return;
         const x = ((event.clientX - rect.left) / rect.width) * 100;
         const y = ((event.clientY - rect.top) / rect.height) * 100;
@@ -37,16 +46,22 @@ document.documentElement.classList.add("js");
   if (dock && directoryAnchor) {
     let ticking = false;
     let isVisible = false;
+    let anchorTop = 0;
+
+    const measureAnchor = () => {
+      anchorTop = directoryAnchor.getBoundingClientRect().top + window.scrollY;
+    };
 
     const updateDock = () => {
       ticking = false;
-      const anchorTop = directoryAnchor.getBoundingClientRect().top;
-      const shouldShow = window.scrollY > 100 && anchorTop <= window.innerHeight * 0.72;
+      const shouldShow =
+        window.scrollY > 100 &&
+        anchorTop - window.scrollY <= window.innerHeight * 0.72;
 
       if (shouldShow === isVisible) return;
       isVisible = shouldShow;
       dock.classList.toggle("is-visible", shouldShow);
-      dock.setAttribute("aria-hidden", String(!shouldShow));
+      dock.inert = !shouldShow;
     };
 
     const requestDockUpdate = () => {
@@ -56,7 +71,15 @@ document.documentElement.classList.add("js");
     };
 
     window.addEventListener("scroll", requestDockUpdate, { passive: true });
-    window.addEventListener("resize", requestDockUpdate, { passive: true });
+    window.addEventListener("resize", () => {
+      measureAnchor();
+      requestDockUpdate();
+    }, { passive: true });
+    window.addEventListener("load", () => {
+      measureAnchor();
+      requestDockUpdate();
+    });
+    measureAnchor();
     updateDock();
   }
 })();

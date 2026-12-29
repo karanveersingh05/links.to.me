@@ -7,7 +7,7 @@
   --panel: #20211e;
   --text: #f3f0e8;
   --muted: #aaa99f;
-  --subtle: #77786f;
+  --subtle: #878880;
   --accent: #c6a77a;
   --accent-dim: rgba(198, 167, 122, 0.14);
   --line: rgba(243, 240, 232, 0.14);
@@ -32,7 +32,6 @@ html {
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
@@ -72,6 +71,19 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.6;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .glass-filters {
