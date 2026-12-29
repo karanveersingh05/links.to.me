@@ -80,23 +80,26 @@ document.documentElement.classList.add("js");
 
   if (dock && directoryAnchor) {
     let ticking = false;
-    let isVisible = false;
+    let lastProgress = -1;
     let anchorTop = 0;
 
     const measureAnchor = () => {
       anchorTop = directoryAnchor.getBoundingClientRect().top + window.scrollY;
     };
 
+    /* Dock opacity/position are tied to scroll distance, so it eases in
+       and out at the reader's own scroll speed instead of popping. */
     const updateDock = () => {
       ticking = false;
-      const shouldShow =
-        window.scrollY > 100 &&
-        anchorTop - window.scrollY <= window.innerHeight * 0.72;
+      const start = Math.max(80, anchorTop - window.innerHeight * 0.84);
+      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / 300));
 
-      if (shouldShow === isVisible) return;
-      isVisible = shouldShow;
-      dock.classList.toggle("is-visible", shouldShow);
-      dock.inert = !shouldShow;
+      if (Math.abs(progress - lastProgress) < 0.001) return;
+      lastProgress = progress;
+      dock.style.setProperty("--dock-progress", progress.toFixed(3));
+      dock.classList.toggle("is-visible", progress > 0.01);
+      dock.classList.toggle("is-interactive", progress > 0.65);
+      dock.inert = progress <= 0.65;
     };
 
     const requestDockUpdate = () => {
