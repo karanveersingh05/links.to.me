@@ -30,6 +30,7 @@
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="canonical" href="https://karanveersingh05.github.io/links.to.me/">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
+  <link rel="preload" as="image" href="card.svg" fetchpriority="high">
   <link rel="preload" as="image" href="profile.jpg">
   <script>
     document.documentElement.classList.add("js");
@@ -38,6 +39,13 @@
       document.documentElement.classList.add("intro");
     }
   </script>
+  <style>
+    html.intro{background:#111111}
+    html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
+    html.intro .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
+    .intro-overlay,.intro-border,.intro-blast{display:none}
+    html.intro .intro-border,html.intro .intro-blast{display:block}
+  </style>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 
@@ -67,17 +75,10 @@
 
 <body id="top">
   <div class="intro-overlay" aria-hidden="true">
-    <img class="intro-card" data-src="card.svg" width="336" height="192" alt="" decoding="async">
-    <div class="intro-blast"></div>
+    <img class="intro-card" src="card.svg" width="336" height="192" alt="" fetchpriority="high" decoding="sync">
   </div>
+  <div class="intro-blast" aria-hidden="true"></div>
   <div class="intro-border" aria-hidden="true"></div>
-  <script>
-    if (document.documentElement.classList.contains("intro")) {
-      var introCard = document.querySelector(".intro-card");
-      introCard.fetchPriority = "high";
-      introCard.src = introCard.dataset.src;
-    }
-  </script>
   <svg class="glass-filters" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id="ios26-refraction" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
