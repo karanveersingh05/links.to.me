@@ -8,6 +8,9 @@
   <meta name="author" content="Karan Veer Singh Sikarwar">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#171816">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Karan Veer Singh Sikarwar">
@@ -45,9 +48,10 @@
     html.intro .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
     .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
     html.intro .intro-border,html.intro .intro-blast,html.intro .intro-rim{display:block}
+    @supports (-webkit-touch-callout:none){@media (max-width:600px){html.intro .intro-overlay{top:-59px;bottom:-108px}html.intro .intro-card{top:calc(50% - 100px)}}}
   </style>
-  <link rel="stylesheet" href="style.css?v=intro-rim-7">
-  <script src="script.js?v=intro-rim-7" defer></script>
+  <link rel="stylesheet" href="style.css?v=intro-rim-8">
+  <script src="script.js?v=intro-rim-8" defer></script>
 
   <script type="application/ld+json">
   {
