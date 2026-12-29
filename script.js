@@ -91,8 +91,8 @@ document.documentElement.classList.add("js");
        and out at the reader's own scroll speed instead of popping. */
     const updateDock = () => {
       ticking = false;
-      const start = Math.max(80, anchorTop - window.innerHeight * 0.84);
-      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / 300));
+      const start = Math.max(60, anchorTop - window.innerHeight * 1.02);
+      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / 260));
 
       if (Math.abs(progress - lastProgress) < 0.001) return;
       lastProgress = progress;
