@@ -43,8 +43,8 @@
     html.intro{background:#111111}
     html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
     html.intro .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
-    .intro-overlay,.intro-border,.intro-blast{display:none}
-    html.intro .intro-border,html.intro .intro-blast{display:block}
+    .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
+    html.intro .intro-border,html.intro .intro-blast,html.intro .intro-rim{display:block}
   </style>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -79,6 +79,7 @@
   </div>
   <div class="intro-blast" aria-hidden="true"></div>
   <div class="intro-border" aria-hidden="true"></div>
+  <div class="intro-rim" aria-hidden="true"></div>
   <svg class="glass-filters" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id="ios26-refraction" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
