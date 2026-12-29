@@ -33,14 +33,10 @@
   <link rel="preload" as="image" href="profile.jpg">
   <script>
     document.documentElement.classList.add("js");
-    try {
-      var introForced = new URLSearchParams(location.search).has("intro");
-      if ((introForced || !sessionStorage.getItem("links-intro-seen")) &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("intro");
-        sessionStorage.setItem("links-intro-seen", "1");
-      }
-    } catch (e) { /* storage unavailable: no intro, page works as before */ }
+    /* Intro plays on every landing visit / QR scan. */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("intro");
+    }
   </script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>

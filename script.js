@@ -33,16 +33,16 @@ document.documentElement.classList.add("js");
         if (t < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
-      /* 0.7s spread + 1.4s border fade, then remove the overlay entirely. */
-      setTimeout(cleanup, 2250);
+      /* 0.7s spread + 0.7s wavy border + 1.4s thinning fade, then remove. */
+      setTimeout(cleanup, 2850);
     };
 
     if (card && !card.complete) {
-      card.addEventListener("load", () => setTimeout(blast, 120), { once: true });
+      card.addEventListener("load", () => setTimeout(blast, 700), { once: true });
       card.addEventListener("error", blast, { once: true });
-      setTimeout(blast, 700); /* never hold the page hostage to the image */
+      setTimeout(blast, 1400); /* never hold the page hostage to the image */
     } else {
-      setTimeout(blast, 120);
+      setTimeout(blast, 700); /* card visible for 0.7s */
     }
   }
 
