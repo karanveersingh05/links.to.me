@@ -1145,10 +1145,12 @@ h1 span {
     transition-duration: 0.01ms !important;
   }
 }
-/* First-visit intro: visiting card, centre blast, Apple Intelligence border.
+/* First-visit intro: visiting card, centre blast, Apple Intelligence glow.
    Card is a traditional 3.5 x 2in business card (336 x 192 CSS px) on every
    screen. It is offset so the QR code printed on it sits dead centre; on
-   smaller phones the left of the card is cut off, by design. */
+   smaller phones the left of the card is cut off, by design.
+   Timing: card held 0.7s (script.js), then 0.7s spread, 0.7s wavy border,
+   1.4s thinning fade. Total 3.5s. */
 .intro-overlay,
 .intro-border {
   display: none;
@@ -1196,37 +1198,29 @@ html.intro .intro-overlay {
   pointer-events: none;
 }
 
+/* Wide, soft, transparent colour pools bleeding far in from the edges and
+   corners, uneven like Apple Intelligence Siri, not an even border line.
+   Each pool is a radial gradient anchored off-screen; animating their
+   positions and sizes makes the glow wave and shift colour. */
 html.intro .intro-border {
   position: fixed;
-  inset: 0;
+  inset: -12vmax;
   z-index: 101;
   display: block;
   pointer-events: none;
   opacity: 0;
-  --glow: 26px;
   background:
-    conic-gradient(from var(--intro-angle, 0deg) at 50% 50%,
-      #ff5e9c, #ff9a5a, #ffd166, #7ee0a3, #4cc9f0, #7b7bff, #c77dff, #ff5e9c);
-  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-clip: content-box, border-box;
-  -webkit-mask-composite: xor;
-  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  mask-clip: content-box, border-box;
-  mask-composite: exclude;
-  padding: var(--glow);
-  filter: blur(14px) saturate(1.5);
-}
-
-@property --glow {
-  syntax: "<length>";
-  initial-value: 26px;
-  inherits: false;
-}
-
-@property --intro-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
+    radial-gradient(closest-side, rgba(255, 45, 146, 0.85), rgba(255, 45, 146, 0) 100%),
+    radial-gradient(closest-side, rgba(168, 85, 247, 0.80), rgba(168, 85, 247, 0) 100%),
+    radial-gradient(closest-side, rgba(59, 130, 246, 0.80), rgba(59, 130, 246, 0) 100%),
+    radial-gradient(closest-side, rgba(255, 122, 26, 0.75), rgba(255, 122, 26, 0) 100%),
+    radial-gradient(closest-side, rgba(236, 72, 153, 0.70), rgba(236, 72, 153, 0) 100%),
+    radial-gradient(closest-side, rgba(34, 211, 238, 0.65), rgba(34, 211, 238, 0) 100%),
+    radial-gradient(closest-side, rgba(124, 58, 237, 0.75), rgba(124, 58, 237, 0) 100%);
+  background-repeat: no-repeat;
+  filter: blur(28px) saturate(1.35);
+  mix-blend-mode: screen;
+  will-change: opacity, background-position, background-size;
 }
 
 html.intro-blasting .intro-blast {
@@ -1234,9 +1228,7 @@ html.intro-blasting .intro-blast {
 }
 
 html.intro-blasting .intro-border {
-  animation:
-    intro-border-in 700ms ease-out forwards,
-    intro-border-wave 1400ms linear 700ms forwards;
+  animation: intro-glow 2800ms ease-in-out forwards;
 }
 
 @keyframes intro-blast {
@@ -1245,15 +1237,41 @@ html.intro-blasting .intro-border {
   100% { transform: translate(-50%, -50%) scale(90); opacity: 0; }
 }
 
-@keyframes intro-border-in {
-  from { opacity: 0; --glow: 34px; }
-  to { opacity: 0.9; --glow: 26px; }
-}
-
-@keyframes intro-border-wave {
-  0% { opacity: 0.9; --glow: 26px; --intro-angle: 0deg; }
-  55% { opacity: 0.55; --glow: 13px; }
-  100% { opacity: 0; --glow: 2px; --intro-angle: 160deg; }
+/* 0-25% (0.7s): spread out to the edges, pools at their widest.
+   25-50% (0.7s): wavy and fun, pools drift unevenly, colours shift.
+   50-100% (1.4s): pools shrink back to the edges, thinner and thinner,
+   fading away. Opacity stays low throughout: transparent, alive. */
+@keyframes intro-glow {
+  0% {
+    opacity: 0;
+    background-size: 30% 24%, 28% 22%, 28% 22%, 26% 20%, 34% 20%, 24% 30%, 30% 22%;
+    background-position: 8% 4%, 92% 2%, 96% 96%, 4% 98%, 50% -6%, -6% 48%, 78% 104%;
+  }
+  25% {
+    opacity: 0.62;
+    background-size: 95% 72%, 88% 66%, 92% 70%, 84% 62%, 105% 58%, 70% 88%, 90% 64%;
+    background-position: 2% 0%, 98% 4%, 100% 98%, 0% 100%, 52% -10%, -10% 44%, 74% 108%;
+  }
+  37% {
+    opacity: 0.58;
+    background-size: 88% 78%, 96% 60%, 84% 76%, 92% 56%, 96% 64%, 62% 96%, 82% 70%;
+    background-position: 10% -4%, 90% 10%, 94% 90%, 8% 94%, 40% -6%, -6% 58%, 86% 100%;
+  }
+  50% {
+    opacity: 0.60;
+    background-size: 96% 68%, 86% 72%, 94% 64%, 82% 68%, 108% 54%, 74% 84%, 88% 60%;
+    background-position: -2% 6%, 100% -2%, 98% 102%, -4% 96%, 60% -12%, -12% 36%, 68% 106%;
+  }
+  75% {
+    opacity: 0.34;
+    background-size: 58% 42%, 54% 40%, 56% 42%, 50% 38%, 64% 34%, 42% 52%, 54% 38%;
+    background-position: 0% 0%, 100% 2%, 100% 100%, 0% 100%, 52% -8%, -8% 46%, 76% 106%;
+  }
+  100% {
+    opacity: 0;
+    background-size: 26% 18%, 24% 17%, 25% 18%, 22% 16%, 30% 15%, 18% 24%, 24% 16%;
+    background-position: 0% -2%, 100% 0%, 100% 102%, 0% 102%, 50% -10%, -10% 48%, 78% 108%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
