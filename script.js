@@ -81,18 +81,21 @@ document.documentElement.classList.add("js");
   if (dock && directoryAnchor) {
     let ticking = false;
     let lastProgress = -1;
-    let anchorTop = 0;
+    let anchorBottom = 0;
 
     const measureAnchor = () => {
-      anchorTop = directoryAnchor.getBoundingClientRect().top + window.scrollY;
+      anchorBottom = directoryAnchor.getBoundingClientRect().bottom + window.scrollY;
     };
 
     /* Dock opacity/position are tied to scroll distance, so it eases in
-       and out at the reader's own scroll speed instead of popping. */
+       and out at the reader's own scroll speed instead of popping. It is
+       fully visible once the Pinterest row reaches the bottom of the
+       screen, with the whole fade kept to the 180px before that. */
     const updateDock = () => {
       ticking = false;
-      const start = Math.max(60, anchorTop - window.innerHeight * 1.02);
-      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / 260));
+      const fullAt = anchorBottom - window.innerHeight;
+      const start = fullAt - 180;
+      const progress = Math.min(1, Math.max(0, (window.scrollY - start) / 180));
 
       if (Math.abs(progress - lastProgress) < 0.001) return;
       lastProgress = progress;
