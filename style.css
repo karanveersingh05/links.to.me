@@ -1145,3 +1145,120 @@ h1 span {
     transition-duration: 0.01ms !important;
   }
 }
+/* First-visit intro: visiting card, centre blast, Apple Intelligence border.
+   Card is a traditional 3.5 x 2in business card (336 x 192 CSS px) on every
+   screen. It is offset so the QR code printed on it sits dead centre; on
+   smaller phones the left of the card is cut off, by design. */
+.intro-overlay,
+.intro-border {
+  display: none;
+}
+
+html.intro .intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  background: #111111;
+  pointer-events: none;
+  --blast-r: 0px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--blast-r), #000 calc(var(--blast-r) + 90px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--blast-r), #000 calc(var(--blast-r) + 90px));
+}
+
+.intro-card {
+  position: absolute;
+  /* QR centre in card.svg is at 75.1% x 39.2% of the card:
+     252px from its left edge, 75px from its top. */
+  left: calc(50% - 252px);
+  top: calc(50% - 75px);
+  width: 336px;
+  height: 192px;
+}
+
+.intro-blast {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 214, 232, 0.75) 28%,
+      rgba(190, 170, 255, 0.55) 52%,
+      rgba(140, 200, 255, 0.35) 72%,
+      transparent 100%);
+  filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.intro .intro-border {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  --glow: 26px;
+  background:
+    conic-gradient(from var(--intro-angle, 0deg) at 50% 50%,
+      #ff5e9c, #ff9a5a, #ffd166, #7ee0a3, #4cc9f0, #7b7bff, #c77dff, #ff5e9c);
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  padding: var(--glow);
+  filter: blur(14px) saturate(1.5);
+}
+
+@property --glow {
+  syntax: "<length>";
+  initial-value: 26px;
+  inherits: false;
+}
+
+@property --intro-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+html.intro-blasting .intro-blast {
+  animation: intro-blast 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+html.intro-blasting .intro-border {
+  animation:
+    intro-border-in 700ms ease-out forwards,
+    intro-border-wave 1400ms linear 700ms forwards;
+}
+
+@keyframes intro-blast {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  35% { opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(90); opacity: 0; }
+}
+
+@keyframes intro-border-in {
+  from { opacity: 0; --glow: 34px; }
+  to { opacity: 0.9; --glow: 26px; }
+}
+
+@keyframes intro-border-wave {
+  0% { opacity: 0.9; --glow: 26px; --intro-angle: 0deg; }
+  55% { opacity: 0.55; --glow: 13px; }
+  100% { opacity: 0; --glow: 2px; --intro-angle: 160deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay,
+  .intro-border {
+    display: none !important;
+  }
+}

@@ -3,6 +3,49 @@
 document.documentElement.classList.add("js");
 
 (() => {
+  /* First-visit intro (eligibility decided inline in index.html head). */
+  if (document.documentElement.classList.contains("intro")) {
+    const overlay = document.querySelector(".intro-overlay");
+    const border = document.querySelector(".intro-border");
+    const card = document.querySelector(".intro-card");
+    let started = false;
+
+    const cleanup = () => {
+      overlay?.remove();
+      border?.remove();
+      document.documentElement.classList.remove("intro", "intro-blasting");
+    };
+
+    const blast = () => {
+      if (started) return;
+      started = true;
+      document.documentElement.classList.add("intro-blasting");
+      if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
+
+      const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2;
+      const duration = 700;
+      let startTime = null;
+      const step = (now) => {
+        if (startTime === null) startTime = now;
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        overlay.style.setProperty("--blast-r", `${(maxR * eased).toFixed(1)}px`);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      /* 0.7s spread + 1.4s border fade, then remove the overlay entirely. */
+      setTimeout(cleanup, 2250);
+    };
+
+    if (card && !card.complete) {
+      card.addEventListener("load", () => setTimeout(blast, 120), { once: true });
+      card.addEventListener("error", blast, { once: true });
+      setTimeout(blast, 700); /* never hold the page hostage to the image */
+    } else {
+      setTimeout(blast, 120);
+    }
+  }
+
   const year = document.getElementById("current-year");
 
   if (year) {
