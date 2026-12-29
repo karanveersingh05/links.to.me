@@ -3,47 +3,28 @@
 document.documentElement.classList.add("js");
 
 (() => {
-  /* First-visit intro (eligibility decided inline in index.html head). */
+  /* Intro every visit: card 0.7s, spread 0.7s, wavy glow 0.7s, fade 1.4s. */
   if (document.documentElement.classList.contains("intro")) {
     const overlay = document.querySelector(".intro-overlay");
     const border = document.querySelector(".intro-border");
+    const blastEl = document.querySelector(".intro-blast");
     const card = document.querySelector(".intro-card");
-    let started = false;
-
     const cleanup = () => {
-      overlay?.remove();
-      border?.remove();
+      overlay?.remove(); border?.remove(); blastEl?.remove();
       document.documentElement.classList.remove("intro", "intro-blasting");
     };
-
     const blast = () => {
-      if (started) return;
-      started = true;
       document.documentElement.classList.add("intro-blasting");
       if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
-
-      const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2;
-      const duration = 700;
-      let startTime = null;
-      const step = (now) => {
-        if (startTime === null) startTime = now;
-        const t = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        overlay.style.setProperty("--blast-r", `${(maxR * eased).toFixed(1)}px`);
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-      /* 0.7s spread + 0.7s wavy border + 1.4s thinning fade, then remove. */
+      setTimeout(() => overlay?.remove(), 750); /* no black hold */
       setTimeout(cleanup, 2850);
     };
-
-    if (card && !card.complete) {
-      card.addEventListener("load", () => setTimeout(blast, 700), { once: true });
-      card.addEventListener("error", blast, { once: true });
-      setTimeout(blast, 1400); /* never hold the page hostage to the image */
-    } else {
-      setTimeout(blast, 700); /* card visible for 0.7s */
-    }
+    /* Start clock after first paint + card decoded, so card is seen 0.7s. */
+    const ready = card && card.decode ? card.decode().catch(() => {}) : Promise.resolve();
+    const painted = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    Promise.race([Promise.all([ready, painted]), new Promise(r => setTimeout(r, 600))])
+      .then(() => setTimeout(blast, 700));
+    setTimeout(cleanup, 6000); /* failsafe */
   }
 
   const year = document.getElementById("current-year");
