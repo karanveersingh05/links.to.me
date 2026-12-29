@@ -31,7 +31,17 @@
   <link rel="canonical" href="https://karanveersingh05.github.io/links.to.me/">
   <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
   <link rel="preload" as="image" href="profile.jpg">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      var introForced = new URLSearchParams(location.search).has("intro");
+      if ((introForced || !sessionStorage.getItem("links-intro-seen")) &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("intro");
+        sessionStorage.setItem("links-intro-seen", "1");
+      }
+    } catch (e) { /* storage unavailable: no intro, page works as before */ }
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 
@@ -60,6 +70,18 @@
 </head>
 
 <body id="top">
+  <div class="intro-overlay" aria-hidden="true">
+    <img class="intro-card" data-src="card.svg" width="336" height="192" alt="" decoding="async">
+    <div class="intro-blast"></div>
+  </div>
+  <div class="intro-border" aria-hidden="true"></div>
+  <script>
+    if (document.documentElement.classList.contains("intro")) {
+      var introCard = document.querySelector(".intro-card");
+      introCard.fetchPriority = "high";
+      introCard.src = introCard.dataset.src;
+    }
+  </script>
   <svg class="glass-filters" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id="ios26-refraction" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
