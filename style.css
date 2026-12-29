@@ -43,11 +43,8 @@ body {
 }
 
 body::before {
-  position: absolute;
-  top: -59px;
-  right: 0;
-  bottom: -108px;
-  left: 0;
+  position: fixed;
+  inset: 0;
   z-index: -1;
   background-image: radial-gradient(rgba(255, 255, 255, 0.025) 0.5px, transparent 0.6px);
   background-size: 6px 6px;
@@ -1201,18 +1198,6 @@ html.intro .intro-rim{position:fixed;inset:0;z-index:103;display:block;pointer-e
  filter:saturate(1.25) drop-shadow(0 0 6px rgba(168,85,247,.55));
  will-change:opacity,border-width}
 @media (max-width:600px){html.intro .intro-rim{border-radius:36px}}
-/* iPhone Safari keeps the visual viewport between the status bar and the
-   address bar. Extend the intro layers past both so the glow reaches the
-   physical screen edges, behind the clock/icons and address bar. The card
-   is shifted back so its QR stays at the visual centre. */
-@supports (-webkit-touch-callout:none){
- @media (max-width:600px){
-  html.intro .intro-overlay{top:calc(-1 * max(env(safe-area-inset-top,0px),59px));bottom:calc(-1 * max(env(safe-area-inset-bottom,0px),108px))}
-  html.intro .intro-card{top:calc(50% - 100px)}
-  html.intro .intro-border,html.intro .intro-rim{top:calc(-1 * max(env(safe-area-inset-top,0px),59px));bottom:calc(-1 * max(env(safe-area-inset-bottom,0px),108px))}
-  html.intro .intro-rim{border-radius:52px}
- }
-}
 html.intro-blasting .intro-rim{animation:intro-rim 2800ms ease-in-out forwards}
 @keyframes intro-rim{
  0%{opacity:0;border-width:1px;--intro-rim-angle:-6deg}
