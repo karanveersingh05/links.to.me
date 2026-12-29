@@ -1149,7 +1149,7 @@ h1 span {
    Card 336x192 on every screen, QR dead centre, left cut on small phones.
    Layers are separate: overlay (bg+card, never masked), blast ring, glow.
    Timing: card 0.7s, spread 0.7s, wavy glow 0.7s, thinning fade 1.4s. */
-.intro-overlay,.intro-border,.intro-blast{display:none}
+.intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
 html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
 .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
 html.intro-blasting .intro-overlay{animation:intro-reveal 700ms ease-out forwards}
@@ -1160,28 +1160,51 @@ html.intro .intro-blast{position:fixed;left:50%;top:50%;z-index:102;display:bloc
  background:radial-gradient(circle,transparent 52%,rgba(255,214,232,.55) 68%,rgba(190,170,255,.45) 80%,rgba(140,200,255,.30) 90%,transparent 100%)}
 html.intro-blasting .intro-blast{animation:intro-blast 700ms cubic-bezier(.16,1,.3,1) forwards}
 @keyframes intro-blast{0%{transform:translate(-50%,-50%) scale(0);opacity:1}70%{opacity:.8}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
-/* Wide transparent pools at edges/corners only: centre masked clear,
-   low alpha + low element opacity so page shows through. */
-html.intro .intro-border{position:fixed;inset:-6vmax;z-index:101;display:block;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(24px) saturate(1.3);
- -webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 50%,transparent 36%,#000 76%);
- mask-image:radial-gradient(ellipse 72% 62% at 50% 50%,transparent 36%,#000 76%);
+/* Wide transparent pools fall off smoothly from the edges: the centre is
+   masked clear and the pool alpha is kept below the dense rim below. */
+html.intro .intro-border{position:fixed;inset:0;z-index:101;display:block;pointer-events:none;opacity:0;mix-blend-mode:screen;filter:blur(22px) saturate(1.3);
+ box-shadow:inset 0 0 34px 5px rgba(255,45,146,.30),inset 0 0 92px 26px rgba(124,58,237,.20),inset 0 0 150px 48px rgba(59,130,246,.10);
+ -webkit-mask-image:radial-gradient(ellipse 78% 68% at 50% 50%,transparent 44%,rgba(0,0,0,.24) 64%,rgba(0,0,0,.76) 84%,#000 100%);
+ mask-image:radial-gradient(ellipse 78% 68% at 50% 50%,transparent 44%,rgba(0,0,0,.24) 64%,rgba(0,0,0,.76) 84%,#000 100%);
  background:
-  radial-gradient(closest-side,rgba(255,45,146,0.56),rgba(255,45,146,0) 100%),
-  radial-gradient(closest-side,rgba(168,85,247,0.54),rgba(168,85,247,0) 100%),
-  radial-gradient(closest-side,rgba(59,130,246,0.54),rgba(59,130,246,0) 100%),
-  radial-gradient(closest-side,rgba(255,122,26,0.50),rgba(255,122,26,0) 100%),
-  radial-gradient(closest-side,rgba(236,72,153,0.48),rgba(236,72,153,0) 100%),
-  radial-gradient(closest-side,rgba(34,211,238,0.46),rgba(34,211,238,0) 100%),
-  radial-gradient(closest-side,rgba(124,58,237,0.52),rgba(124,58,237,0) 100%);
+  radial-gradient(ellipse 90% 60% at 0% 0%,rgba(255,45,146,0.52),rgba(255,45,146,0) 100%),
+  radial-gradient(ellipse 90% 60% at 100% 0%,rgba(168,85,247,0.50),rgba(168,85,247,0) 100%),
+  radial-gradient(ellipse 90% 60% at 100% 100%,rgba(59,130,246,0.50),rgba(59,130,246,0) 100%),
+  radial-gradient(ellipse 90% 60% at 0% 100%,rgba(255,122,26,0.46),rgba(255,122,26,0) 100%),
+  radial-gradient(ellipse 70% 60% at 50% 0%,rgba(236,72,153,0.45),rgba(236,72,153,0) 100%),
+  radial-gradient(ellipse 90% 45% at 0% 50%,rgba(34,211,238,0.43),rgba(34,211,238,0) 100%),
+  radial-gradient(ellipse 80% 55% at 80% 100%,rgba(124,58,237,0.49),rgba(124,58,237,0) 100%);
  background-repeat:no-repeat;will-change:opacity,background-position,background-size}
 html.intro-blasting .intro-border{animation:intro-glow 2800ms ease-in-out forwards}
 @keyframes intro-glow{
  0%{opacity:0;background-size:34% 26%,32% 24%,32% 24%,30% 22%,38% 22%,26% 32%,34% 24%;background-position:0% 0%,100% 0%,100% 100%,0% 100%,50% -8%,-8% 50%,80% 108%}
- 25%{opacity:.68;background-size:72% 56%,68% 52%,70% 54%,64% 48%,80% 44%,52% 68%,68% 50%;background-position:-6% -6%,106% -4%,108% 104%,-8% 106%,50% -16%,-16% 44%,78% 114%}
- 37%{opacity:.62;background-size:64% 62%,74% 46%,62% 60%,70% 42%,72% 48%,46% 74%,62% 54%;background-position:4% -10%,96% 6%,100% 94%,2% 100%,38% -12%,-12% 60%,88% 106%}
- 50%{opacity:.68;background-size:74% 52%,66% 56%,72% 50%,62% 52%,82% 40%,54% 64%,66% 46%;background-position:-10% 2%,110% -8%,104% 108%,-12% 100%,62% -18%,-18% 34%,66% 112%}
- 75%{opacity:.36;background-size:44% 32%,42% 30%,42% 32%,38% 28%,48% 26%,32% 40%,42% 30%;background-position:-4% -4%,104% -2%,104% 104%,-4% 104%,50% -12%,-12% 46%,78% 110%}
+ 25%{opacity:.62;background-size:72% 56%,68% 52%,70% 54%,64% 48%,80% 44%,52% 68%,68% 50%;background-position:-6% -6%,106% -4%,108% 104%,-8% 106%,50% -16%,-16% 44%,78% 114%}
+ 37%{opacity:.58;background-size:64% 62%,74% 46%,62% 60%,70% 42%,72% 48%,46% 74%,62% 54%;background-position:4% -10%,96% 6%,100% 94%,2% 100%,38% -12%,-12% 60%,88% 106%}
+ 50%{opacity:.62;background-size:74% 52%,66% 56%,72% 50%,62% 52%,82% 40%,54% 64%,66% 46%;background-position:-10% 2%,110% -8%,104% 108%,-12% 100%,62% -18%,-18% 34%,66% 112%}
+ 75%{opacity:.33;background-size:44% 32%,42% 30%,42% 32%,38% 28%,48% 26%,32% 40%,42% 30%;background-position:-4% -4%,104% -2%,104% 104%,-4% 104%,50% -12%,-12% 46%,78% 110%}
  100%{opacity:0;background-size:22% 16%,20% 15%,20% 16%,18% 14%,24% 13%,16% 20%,20% 15%;background-position:-4% -6%,104% -4%,104% 106%,-4% 106%,50% -14%,-14% 48%,80% 112%}}
+/* Dense colour exactly on the viewport edge. The masked border-box ring is
+   separate from the blurred pools, so the rim stays solid while the pools
+   provide the soft inward falloff. Colours travel around the perimeter. */
+@property --intro-rim-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+html.intro .intro-rim{position:fixed;inset:0;z-index:103;display:block;pointer-events:none;opacity:0;border:3px solid transparent;
+ background:conic-gradient(from var(--intro-rim-angle) at 50% 50%,#ff2d92 0deg,#a855f7 52deg,#2563eb 104deg,#22d3ee 156deg,#ff7a1a 208deg,#ec4899 260deg,#7c3aed 312deg,#ff2d92 360deg) border-box;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
+ filter:saturate(1.25) drop-shadow(0 0 6px rgba(168,85,247,.55));
+ will-change:opacity,border-width}
+@media (max-width:600px){html.intro .intro-rim{border-radius:36px}}
+html.intro-blasting .intro-rim{animation:intro-rim 2800ms ease-in-out forwards}
+@keyframes intro-rim{
+ 0%{opacity:0;border-width:1px;--intro-rim-angle:-28deg}
+ 18%{opacity:.78;border-width:2px;--intro-rim-angle:-8deg}
+ 25%{opacity:1;border-width:3px;--intro-rim-angle:0deg}
+ 37%{opacity:.97;border-width:3px;--intro-rim-angle:16deg}
+ 50%{opacity:1;border-width:3px;--intro-rim-angle:32deg}
+ 75%{opacity:.46;border-width:2px;--intro-rim-angle:52deg}
+ 100%{opacity:0;border-width:1px;--intro-rim-angle:72deg}}
 @media (prefers-reduced-motion: reduce) {
-  .intro-overlay,.intro-border,.intro-blast{display:none !important}
+  .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none !important}
 }

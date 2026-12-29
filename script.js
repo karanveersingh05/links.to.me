@@ -8,9 +8,10 @@ document.documentElement.classList.add("js");
     const overlay = document.querySelector(".intro-overlay");
     const border = document.querySelector(".intro-border");
     const blastEl = document.querySelector(".intro-blast");
+    const rim = document.querySelector(".intro-rim");
     const card = document.querySelector(".intro-card");
     const cleanup = () => {
-      overlay?.remove(); border?.remove(); blastEl?.remove();
+      overlay?.remove(); border?.remove(); blastEl?.remove(); rim?.remove();
       document.documentElement.classList.remove("intro", "intro-blasting");
     };
     const blast = () => {
@@ -19,12 +20,22 @@ document.documentElement.classList.add("js");
       setTimeout(() => overlay?.remove(), 750); /* no black hold */
       setTimeout(cleanup, 2850);
     };
-    /* Start clock after first paint + card decoded, so card is seen 0.7s. */
-    const ready = card && card.decode ? card.decode().catch(() => {}) : Promise.resolve();
-    const painted = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    Promise.race([Promise.all([ready, painted]), new Promise(r => setTimeout(r, 600))])
+    /* Start the 0.7s clock only once the card has decoded, the page is
+       actually visible (not still opening from a QR scan), and two frames
+       have painted. A cold first scan therefore cannot eat into the hold. */
+    const decoded = card && card.decode ? card.decode().catch(() => {}) : Promise.resolve();
+    const visible = () => document.visibilityState === "visible"
+      ? Promise.resolve()
+      : new Promise(resolve => document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") resolve();
+        }, { once: true }));
+    const painted = () => new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    Promise.race([decoded, new Promise(resolve => setTimeout(resolve, 2500))])
+      .then(visible)
+      .then(painted)
       .then(() => setTimeout(blast, 700));
-    setTimeout(cleanup, 6000); /* failsafe */
+    setTimeout(cleanup, 9000); /* failsafe */
   }
 
   const year = document.getElementById("current-year");
