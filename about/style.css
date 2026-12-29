@@ -1,14 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;450;500;550;600;650;700&display=swap');
-
 :root {
     color-scheme: light;
     --paper: #F4F0E8;
     --paper-raised: #FAF8F3;
     --ink: #201F1C;
     --ink-soft: #45413B;
-    --muted: #82796D;
+    --muted: #746C62;
     --line: #D9D1C5;
-    --accent: #A45C3A;
+    --accent: #A25B39;
     --accent-hover: #804329;
     --dark-surface: #292722;
     --dark-ink: #F4F0E8;
@@ -89,6 +87,19 @@ figure {
 ::selection {
     background: var(--accent);
     color: #fff;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 .glass-filters {
@@ -424,7 +435,8 @@ figure {
 
 .reading-progress__bar {
     display: block;
-    width: 0;
+    width: 100%;
+    transform: scaleX(0);
     height: 100%;
     background: var(--accent);
     transform-origin: left;
@@ -1249,6 +1261,15 @@ body.dark-theme .text-link:hover {
         break-inside: avoid;
     }
 
+    .story-section,
+    .elsewhere-section,
+    .closing-section,
+    .interest-item,
+    .margin-note {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
     .hero__content,
     .hero__visual {
         animation: none;
@@ -1259,27 +1280,29 @@ body.dark-theme .text-link:hover {
     }
 }
 
-.reveal-pending {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-        opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.reveal-fallback) .story-section,
+    .js:not(.reveal-fallback) .elsewhere-section,
+    .js:not(.reveal-fallback) .closing-section,
+    .js:not(.reveal-fallback) .interest-item,
+    .js:not(.reveal-fallback) .margin-note {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+            opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-.reveal-pending.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .reveal-pending,
-    .reveal-pending.is-visible {
+    .js .story-section.is-visible,
+    .js .elsewhere-section.is-visible,
+    .js .closing-section.is-visible,
+    .js .interest-item.is-visible,
+    .js .margin-note.is-visible {
         opacity: 1;
-        transform: none;
-        transition: none;
+        transform: translateY(0);
     }
 }
+
 
 
 .curiosity-curve {
@@ -1713,4 +1736,13 @@ body.dark-theme .text-link:hover {
     .about-dock {
         display: none !important;
     }
+}
+
+section[tabindex="-1"]:focus {
+    outline: none;
+}
+
+.closing-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
 }

@@ -1,3 +1,11 @@
+# Note: crawlers only read robots.txt at the domain root
+# (karanveersingh05.github.io/robots.txt). This file is served from the
+# /links.to.me/ subpath, so it is ignored there and kept only as a record
+# of the intended policy. For it to take effect, copy it into a user-site
+# repo (karanveersingh05.github.io) at the root. Until then, submit
+# https://karanveersingh05.github.io/links.to.me/sitemap.xml directly in
+# Google Search Console for sitemap discovery.
+
 User-agent: Googlebot
 Allow: /
 Disallow:

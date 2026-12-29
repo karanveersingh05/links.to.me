@@ -58,19 +58,14 @@
         root.classList.toggle('dark-theme', isDark);
         body.classList.toggle('dark-theme', isDark);
 
-        const nextLabel = isDark
-            ? 'Switch to light theme'
-            : 'Switch to dark theme';
         const nextIcon = isDark ? '☼' : '◐';
 
         if (themeToggle) {
             themeToggle.setAttribute('aria-pressed', String(isDark));
-            themeToggle.setAttribute('aria-label', nextLabel);
         }
 
         if (dockThemeButton) {
             dockThemeButton.setAttribute('aria-pressed', String(isDark));
-            dockThemeButton.setAttribute('aria-label', nextLabel);
         }
 
         if (themeIcon) {
@@ -158,8 +153,17 @@
 
     if (!reducedMotion.matches && window.matchMedia('(hover: hover)').matches) {
         document.querySelectorAll('.about-glass').forEach((surface) => {
+            let cachedRect = null;
+
+            surface.addEventListener('pointerenter', () => {
+                cachedRect = surface.getBoundingClientRect();
+            });
+
+            window.addEventListener('scroll', () => { cachedRect = null; }, { passive: true });
+            window.addEventListener('resize', () => { cachedRect = null; }, { passive: true });
+
             surface.addEventListener('pointermove', (event) => {
-                const rect = surface.getBoundingClientRect();
+                const rect = cachedRect || (cachedRect = surface.getBoundingClientRect());
                 if (!rect.width || !rect.height) return;
                 const x = ((event.clientX - rect.left) / rect.width) * 100;
                 const y = ((event.clientY - rect.top) / rect.height) * 100;
@@ -174,26 +178,39 @@
         });
     }
 
+    let cachedScrollableHeight = 0;
+    let cachedSectionTops = [];
+    let cachedFirstStoryTop = 0;
+
+    const measureScrollMetrics = () => {
+        cachedScrollableHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+        cachedSectionTops = Array.from(sections, (section) => ({
+            id: section.id,
+            top: section.getBoundingClientRect().top + window.scrollY
+        }));
+        cachedFirstStoryTop = firstStorySection
+            ? firstStorySection.getBoundingClientRect().top + window.scrollY
+            : 0;
+    };
+
     const updateReadingProgress = () => {
         if (!progressBar) {
             return;
         }
 
-        const scrollableHeight =
-            document.documentElement.scrollHeight - window.innerHeight;
-
-        if (scrollableHeight <= 0) {
-            progressBar.style.width = '0%';
+        if (cachedScrollableHeight <= 0) {
+            progressBar.style.transform = 'scaleX(0)';
             return;
         }
 
         const scrollPosition = Math.max(
             0,
-            Math.min(window.scrollY, scrollableHeight)
+            Math.min(window.scrollY, cachedScrollableHeight)
         );
 
-        const progress = (scrollPosition / scrollableHeight) * 100;
-        progressBar.style.width = `${progress}%`;
+        progressBar.style.transform =
+            `scaleX(${scrollPosition / cachedScrollableHeight})`;
     };
 
     const updateActiveSection = () => {
@@ -201,18 +218,17 @@
             return;
         }
 
-        const activationPoint = window.innerHeight * 0.36;
+        const activationPoint = window.scrollY + window.innerHeight * 0.36;
         let activeSection = sections[0].id;
 
-        sections.forEach((section) => {
-            if (section.getBoundingClientRect().top <= activationPoint) {
+        cachedSectionTops.forEach((section) => {
+            if (section.top <= activationPoint) {
                 activeSection = section.id;
             }
         });
 
         const isAtPageBottom =
-            window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight - 4;
+            window.scrollY >= cachedScrollableHeight - 4;
 
         if (isAtPageBottom) {
             activeSection = sections[sections.length - 1].id;
@@ -247,7 +263,7 @@
 
         const shouldShow =
             window.scrollY > 120 &&
-            firstStorySection.getBoundingClientRect().top <=
+            cachedFirstStoryTop - window.scrollY <=
                 window.innerHeight * 0.72;
 
         if (shouldShow === dockVisible) {
@@ -256,7 +272,7 @@
 
         dockVisible = shouldShow;
         aboutDock.classList.toggle('is-visible', shouldShow);
-        aboutDock.setAttribute('aria-hidden', String(!shouldShow));
+        aboutDock.inert = !shouldShow;
     };
 
     const updateScrollUI = () => {
@@ -279,20 +295,27 @@
         passive: true
     });
 
-    window.addEventListener('resize', requestScrollUpdate, {
+    window.addEventListener('resize', () => {
+        measureScrollMetrics();
+        requestScrollUpdate();
+    }, {
         passive: true
     });
 
+    window.addEventListener('load', () => {
+        measureScrollMetrics();
+        requestScrollUpdate();
+    });
+
+    measureScrollMetrics();
     updateScrollUI();
 
-    if ('IntersectionObserver' in window && !reducedMotion.matches) {
-        const revealTargets = document.querySelectorAll(
-            '.story-section, .elsewhere-section, .closing-section, .interest-item, .margin-note'
-        );
+    const revealTargets = document.querySelectorAll(
+        '.story-section, .elsewhere-section, .closing-section, .interest-item, .margin-note'
+    );
 
-        revealTargets.forEach((element) => {
-            element.classList.add('reveal-pending');
-        });
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+        window.clearTimeout(window.__revealFallback);
 
         const revealObserver = new IntersectionObserver(
             (entries, observer) => {
@@ -314,6 +337,11 @@
 
         revealTargets.forEach((element) => {
             revealObserver.observe(element);
+        });
+    } else {
+        window.clearTimeout(window.__revealFallback);
+        revealTargets.forEach((element) => {
+            element.classList.add('is-visible');
         });
     }
 
@@ -377,6 +405,12 @@
             if (window.location.hash !== targetId) {
                 window.history.pushState(null, '', targetId);
             }
+
+            if (!target.hasAttribute('tabindex')) {
+                target.setAttribute('tabindex', '-1');
+            }
+
+            target.focus({ preventScroll: true });
         });
     });
 
