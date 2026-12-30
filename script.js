@@ -14,10 +14,29 @@ document.documentElement.classList.add("js");
       overlay?.remove(); border?.remove(); blastEl?.remove(); rim?.remove();
       document.documentElement.classList.remove("intro", "intro-blasting");
     };
+    let blasted = false;
     const blast = () => {
+      if (blasted) return;
+      blasted = true;
       document.documentElement.classList.add("intro-blasting");
       if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
-      setTimeout(() => overlay?.remove(), 750); /* no black hold */
+      /* Drive card/overlay fade from JS with fill forwards and remove the
+         overlay outright. On iPhone Low Power Mode the CSS animation can
+         be throttled or repainted late, which made the card flash back
+         during the glow steps; a removed node cannot flash. */
+      if (overlay && overlay.animate) {
+        overlay.animate(
+          [{ opacity: 1 }, { opacity: 0.55, offset: 0.55 }, { opacity: 0 }],
+          { duration: 700, easing: "ease-out", fill: "forwards" }
+        );
+      }
+      if (card && card.animate) {
+        card.animate(
+          [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.06)" }],
+          { duration: 700, easing: "ease-out", fill: "forwards" }
+        );
+      }
+      setTimeout(() => overlay?.remove(), 730); /* no black hold, no flash-back */
       setTimeout(cleanup, 2850);
     };
     /* Start the 0.62s clock only once the card has decoded, the page is
@@ -29,8 +48,13 @@ document.documentElement.classList.add("js");
       : new Promise(resolve => document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") resolve();
         }, { once: true }));
-    const painted = () => new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    /* Cap the paint wait: Low Power Mode can throttle rAF, which would
+       otherwise stretch the card hold well past 0.62s. */
+    const painted = () => Promise.race([
+      new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      new Promise(resolve => setTimeout(resolve, 150))
+    ]);
     Promise.race([decoded, new Promise(resolve => setTimeout(resolve, 2500))])
       .then(visible)
       .then(painted)
