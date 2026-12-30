@@ -1154,8 +1154,8 @@ h1 span {
 .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
 html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
 .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
-html.intro-blasting .intro-overlay{animation:intro-reveal 700ms ease-out forwards}
-html.intro-blasting .intro-card{animation:intro-card-out 700ms ease-out forwards}
+html.intro-blasting .intro-overlay{animation:intro-reveal 700ms ease-out both}
+html.intro-blasting .intro-card{animation:intro-card-out 700ms ease-out both}
 @keyframes intro-reveal{0%{opacity:1}55%{opacity:.55}100%{opacity:0;visibility:hidden}}
 @keyframes intro-card-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
 html.intro .intro-blast{position:fixed;left:50%;top:50%;z-index:102;display:block;width:120vmax;height:120vmax;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(0);
