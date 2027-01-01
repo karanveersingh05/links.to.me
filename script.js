@@ -3,7 +3,7 @@
 document.documentElement.classList.add("js");
 
 (() => {
-  /* Intro every visit: card 0.62s, spread 0.7s, wavy glow 0.7s, fade 1.4s. */
+  /* Intro every visit: card 0.62s, spread 0.7s, wavy glow 0.7s, fade 1.0s. */
   if (document.documentElement.classList.contains("intro")) {
     const overlay = document.querySelector(".intro-overlay");
     const border = document.querySelector(".intro-border");
@@ -37,7 +37,7 @@ document.documentElement.classList.add("js");
         );
       }
       setTimeout(() => overlay?.remove(), 730); /* no black hold, no flash-back */
-      setTimeout(cleanup, 2850);
+      setTimeout(cleanup, 2450);
     };
     /* Start the 0.62s clock only once the card has decoded, the page is
        actually visible (not still opening from a QR scan), and two frames

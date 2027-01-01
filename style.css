@@ -1150,7 +1150,7 @@ h1 span {
 /* Intro: visiting card, centre blast, Apple Intelligence glow.
    Card 336x192 on every screen, QR dead centre, left cut on small phones.
    Layers are separate: overlay (bg+card, never masked), blast ring, glow.
-   Timing: card 0.62s, spread 0.7s, wavy glow 0.7s, thinning fade 1.4s. */
+   Timing: card 0.62s, spread 0.7s, wavy glow 0.7s, thinning fade 1.0s. */
 .intro-overlay,.intro-border,.intro-blast,.intro-rim{display:none}
 html.intro .intro-overlay{position:fixed;inset:0;z-index:100;display:block;overflow:hidden;background:#111111;pointer-events:none}
 .intro-card{position:absolute;left:calc(50% - 252px);top:calc(50% - 75px);width:336px;height:192px}
@@ -1177,7 +1177,7 @@ html.intro .intro-border{position:fixed;inset:0;z-index:101;display:block;pointe
   radial-gradient(ellipse 90% 45% at 0% 50%,rgba(34,211,238,0.43),rgba(34,211,238,0) 100%),
   radial-gradient(ellipse 70% 60% at 50% 100%,rgba(124,58,237,0.49),rgba(124,58,237,0) 100%);
  background-repeat:no-repeat;will-change:opacity,background-position,background-size}
-html.intro-blasting .intro-border{animation:intro-glow 2800ms ease-in-out forwards}
+html.intro-blasting .intro-border{animation:intro-glow 2400ms ease-in-out forwards}
 @keyframes intro-glow{
  0%{opacity:0;background-size:32% 24%,32% 24%,32% 24%,32% 24%,38% 22%,26% 32%,38% 22%;background-position:0% 0%,100% 0%,100% 100%,0% 100%,50% -8%,-8% 50%,50% 108%}
  25%{opacity:.66;background-size:70% 54%,70% 54%,70% 54%,70% 54%,80% 44%,52% 68%,80% 44%;background-position:-6% -6%,106% -6%,106% 106%,-6% 106%,50% -16%,-16% 50%,50% 116%}
@@ -1198,7 +1198,7 @@ html.intro .intro-rim{position:fixed;inset:0;z-index:103;display:block;pointer-e
  filter:saturate(1.25) drop-shadow(0 0 6px rgba(168,85,247,.55));
  will-change:opacity,border-width}
 @media (max-width:600px){html.intro .intro-rim{border-radius:36px}}
-html.intro-blasting .intro-rim{animation:intro-rim 2800ms ease-in-out forwards}
+html.intro-blasting .intro-rim{animation:intro-rim 2400ms ease-in-out forwards}
 @keyframes intro-rim{
  0%{opacity:0;border-width:1px;--intro-rim-angle:-6deg}
  12%{opacity:.92;border-width:3px;--intro-rim-angle:-3deg}
