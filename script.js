@@ -70,6 +70,15 @@ document.documentElement.classList.add("js");
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* Subtle haptic tap on link clicks. Android Chrome only allows
+     vibration after a user gesture, so this cannot run on page open;
+     a link tap qualifies. iOS Safari ignores navigator.vibrate. */
+  document.addEventListener("click", (event) => {
+    if (reducedMotion.matches) return;
+    if (!event.target.closest || !event.target.closest("a[href]")) return;
+    if (navigator.vibrate) navigator.vibrate(15);
+  }, { passive: true });
+
   if (!reducedMotion.matches && window.matchMedia("(hover: hover)").matches) {
     const glassSurfaces = document.querySelectorAll(".liquid-glass, .liquid-glass-pill");
 
